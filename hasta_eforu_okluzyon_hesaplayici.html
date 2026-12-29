@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hasta Eforu ve Oklüzyon Hesaplayıcı</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hasta Eforu">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root {
+      --navy: #172b4d;
+      --blue: #2c528e;
+      --gold: #d4ad45;
+      --cream: #f7f4ec;
+      --ink: #18243b;
+      --muted: #5d6572;
+      --line: #d9d5ca;
+      --green: #2e7d5b;
+      --amber: #b57718;
+      --red: #bd4d3d;
+      --white: #fffefa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 44px; }
+    header {
+      background: var(--navy);
+      color: white;
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(23,43,77,.13);
+    }
+    .eyebrow { color: #e7c55d; font-size: .78rem; letter-spacing: .16em; font-weight: 800; text-transform: uppercase; }
+    h1 { margin: 5px 0 4px; font-size: clamp(1.65rem, 4vw, 2.45rem); line-height: 1.08; }
+    header p { margin: 8px 0 0; max-width: 850px; color: #e7ebf2; }
+    .notice {
+      border-left: 5px solid var(--gold);
+      background: #fff8df;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 0 0 18px;
+      color: #58491d;
+      font-size: .92rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card {
+      grid-column: span 6;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 19px;
+      box-shadow: 0 5px 16px rgba(23,43,77,.05);
+    }
+    .card.full { grid-column: 1 / -1; }
+    @media (max-width: 800px) { .card { grid-column: 1 / -1; } }
+    h2 { margin: 0 0 4px; color: var(--navy); font-size: 1.25rem; }
+    h3 { margin: 18px 0 8px; color: var(--navy); font-size: 1rem; }
+    .sub { color: var(--muted); margin: 0 0 16px; font-size: .91rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .84rem; font-weight: 700; color: #334158; }
+    label span { display: block; font-weight: 500; color: var(--muted); font-size: .78rem; margin-top: 1px; }
+    input, select {
+      width: 100%;
+      margin-top: 5px;
+      border: 1px solid #bdc5d0;
+      border-radius: 9px;
+      padding: 10px 11px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus, select:focus { outline: 3px solid rgba(44,82,142,.18); border-color: var(--blue); }
+    .unit { position: relative; }
+    .unit input { padding-right: 74px; }
+    .unit em { position: absolute; right: 10px; bottom: 10px; color: var(--muted); font-style: normal; font-size: .78rem; pointer-events: none; }
+    .signed-input { position: relative; margin-top: 5px; }
+    .signed-input input { margin-top: 0; padding-right: 112px; }
+    .signed-input em { position: absolute; right: 10px; top: 11px; color: var(--muted); font-style: normal; font-size: .78rem; pointer-events: none; }
+    .sign-btn { position: absolute; right: 43px; top: 4px; min-width: 34px; padding: 6px 8px; border-radius: 7px; background: #e8edf5; color: var(--navy); font-size: 1rem; line-height: 1; }
+    .sign-btn:hover { background: #dbe4f2; filter: none; }
+    .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button {
+      border: 0; border-radius: 9px; padding: 10px 15px; font: inherit; font-weight: 800; cursor: pointer;
+      background: var(--navy); color: white;
+    }
+    button.secondary { background: #e8edf5; color: var(--navy); }
+    button:hover { filter: brightness(1.08); }
+    .result-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+    @media (max-width: 800px) { .result-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 380px) { .result-grid { grid-template-columns: 1fr; } }
+    .metric { background: #f1f4f8; border-radius: 11px; padding: 11px 12px; min-height: 84px; }
+    .metric .k { color: var(--muted); font-size: .76rem; font-weight: 700; }
+    .metric .v { font-size: 1.42rem; font-weight: 900; color: var(--navy); margin-top: 3px; }
+    .metric .u { font-size: .75rem; color: var(--muted); }
+    .status { margin-top: 13px; padding: 11px 13px; border-radius: 10px; font-weight: 750; }
+    .status.neutral { background: #eef2f6; color: #435163; }
+    .status.low { background: #e7f3ed; color: #235f43; }
+    .status.mid { background: #fff4d8; color: #7a5310; }
+    .status.high { background: #fbe8e4; color: #8e3027; }
+    .formula { background: #f7f8fa; border: 1px dashed #c8ced8; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; }
+    .formula strong { color: var(--blue); }
+    .checklist { display: grid; gap: 9px; margin-top: 10px; }
+    .check { display: flex; align-items: flex-start; gap: 9px; font-size: .88rem; color: #3e4a5c; }
+    .check input { width: auto; margin-top: 3px; accent-color: var(--blue); }
+    .quality { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f2f7ff; color: #2d4a70; font-size: .86rem; }
+    .quality.warn { background: #fff1ed; color: #8d382c; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--navy); background: #f3f5f8; }
+    .small { font-size: .81rem; color: var(--muted); }
+    .refs a { color: var(--blue); text-decoration: none; }
+    .refs a:hover { text-decoration: underline; }
+    .interpretation { margin-top: 15px; padding: 14px; border-radius: 12px; background: #edf3fb; border: 1px solid #d5e0ef; }
+    .interpretation h3 { margin-top: 0; }
+    ul { margin: 7px 0 0 20px; padding: 0; }
+    footer { color: var(--muted); font-size: .78rem; margin-top: 18px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Respiratory mechanics · effort</div>
+      <h1>Hasta Eforu ve Oklüzyon Hesaplayıcı</h1>
+      <p>P0.1, ekspiratuvar oklüzyon ΔPocc’si, tahmini Pmus ve dinamik transpulmoner basınç; ek olarak inspiratuvar oklüzyon PMI değerlendirmesi.</p>
+    </header>
+
+    <div class="notice"><strong>Eğitsel/klinik destek aracı:</strong> Sonuçlar ölçüm tekniğine, ventilatör algoritmasına, hasta–ventilatör etkileşimine ve oto-PEEP’e duyarlıdır. Tek bir değerle ventilatör ayarı veya sedasyon/ekstübasyon kararı verilmemelidir.</div>
+
+    <section class="grid">
+      <article class="card">
+        <h2>1 · P0.1 — inspiratuvar drive</h2>
+        <p class="sub">End-ekspiratuvar gerçek oklüzyon sırasında ilk 100 ms’deki Paw düşüşü.</p>
+        <div class="fields">
+          <label class="unit">P0.1<span>Mutlak değer olarak girin</span><input id="p01" type="number" inputmode="decimal" min="0" step="0.1" placeholder="örn. 3.2"><em>cmH₂O</em></label>
+          <label>Ölçüm türü<span>Görüntülenen değer mi, gerçek oklüzyon mu?</span><select id="p01Type"><option value="true">Gerçek 100 ms oklüzyon</option><option value="display">Ventilatör ekran değeri</option><option value="trigger">Tetik fazından tahmin</option></select></label>
+        </div>
+        <div id="p01Result" class="status neutral">P0.1 girildiğinde sınıflandırma burada görünecek.</div>
+        <div class="formula"><strong>P0.1</strong> = ilk 100 ms’deki Paw düşüşü (mutlak değer)</div>
+        <p class="small">Kılavuz/çalışma eşikleri: &lt;1.0 düşük; 1.0–3.5 ara; &gt;3.5 cmH₂O yüksek drive olasılığı. Ekran değeri gerçek oklüzyon olmadan hesaplanıyorsa düşük tahmin edebilir.</p>
+      </article>
+
+      <article class="card">
+        <h2>2 · End-ekspiratuvar oklüzyon</h2>
+        <p class="sub">PEEP düzeyinden oklüzyon sırasındaki en düşük Paw’a kadar olan düşüş.</p>
+        <div class="fields">
+          <label class="unit">PEEP<span>Oklüzyon öncesi temel Paw</span><input id="peep" type="number" inputmode="decimal" step="0.1" placeholder="örn. 8"><em>cmH₂O</em></label>
+          <label class="unit">Oklüzyonda en düşük Paw<span>iPhone: yanındaki − düğmesine dokunun</span><div class="signed-input"><input id="nadir" type="text" inputmode="decimal" pattern="[-+0-9.,]*" autocomplete="off" placeholder="örn. -4"><button type="button" class="sign-btn" data-target="nadir" aria-label="Negatif işareti ekle veya kaldır">−</button><em>cmH₂O</em></div></label>
+          <label class="unit">Ppeak<span>Aynı spontan nefeste</span><input id="ppeak" type="number" inputmode="decimal" step="0.1" placeholder="örn. 18"><em>cmH₂O</em></label>
+          <label>Sonuç hassasiyeti<span>Gösterim basamağı</span><select id="digits"><option value="1">1 ondalık</option><option value="2">2 ondalık</option></select></label>
+        </div>
+        <div class="buttons"><button id="calcOcc">Hesapla</button><button class="secondary" id="clearOcc">Temizle</button></div>
+        <div class="result-grid">
+          <div class="metric"><div class="k">ΔPocc, işaretli</div><div id="dpocc" class="v">—</div><div class="u">cmH₂O</div></div>
+          <div class="metric"><div class="k">Düşüş büyüklüğü</div><div id="dpoccMag" class="v">—</div><div class="u">cmH₂O</div></div>
+          <div class="metric"><div class="k">Tahmini Pmus</div><div id="pmus" class="v">—</div><div class="u">cmH₂O</div></div>
+          <div class="metric"><div class="k">Tahmini ΔPLdyn</div><div id="pldyn" class="v">—</div><div class="u">cmH₂O</div></div>
+        </div>
+        <div id="occResult" class="status neutral">PEEP, nadir Paw ve Ppeak girildiğinde sonuçlar görünecek.</div>
+        <div class="formula"><strong>ΔPocc</strong> = Paw<sub>nadir</sub> − PEEP<br><strong>Pmus</strong> = −0.75 × ΔPocc<br><strong>ΔPL<sub>dyn</sub></strong> = (Ppeak − PEEP) − 0.66 × ΔPocc</div>
+      </article>
+
+      <article class="card">
+        <h2>3 · End-inspiratuvar oklüzyon — PMI</h2>
+        <p class="sub">Basınç destekli ventilasyonda hasta katkısını, inspirasyon sonunda kaslar gevşerken oluşan plato ile değerlendirir.</p>
+        <div class="fields">
+          <label class="unit">Pplat, oklüzyon sonrası<span>Stabil plato basıncı</span><input id="pplat" type="number" inputmode="decimal" step="0.1" placeholder="örn. 24"><em>cmH₂O</em></label>
+          <label class="unit">Oklüzyon öncesi Ppeak<span>Aynı nefesin tepe Paw’ı</span><input id="ppeakInsp" type="number" inputmode="decimal" step="0.1" placeholder="örn. 18"><em>cmH₂O</em></label>
+          <label class="unit">PEEP<span>Statik driving pressure için</span><input id="peepInsp" type="number" inputmode="decimal" step="0.1" placeholder="örn. 8"><em>cmH₂O</em></label>
+          <label class="unit">Vt, isteğe bağlı<span>Uyum hesabı için</span><input id="vt" type="number" inputmode="decimal" min="0" step="1" placeholder="örn. 420"><em>mL</em></label>
+        </div>
+        <div class="buttons"><button id="calcPmi">PMI hesapla</button></div>
+        <div class="result-grid">
+          <div class="metric"><div class="k">PMI = Pplat − Ppeak</div><div id="pmi" class="v">—</div><div class="u">cmH₂O</div></div>
+          <div class="metric"><div class="k">Statik ΔPaw</div><div id="dpstat" class="v">—</div><div class="u">Pplat − PEEP</div></div>
+          <div class="metric"><div class="k">Crs, isteğe bağlı</div><div id="crs" class="v">—</div><div class="u">mL/cmH₂O</div></div>
+          <div class="metric"><div class="k">Hasta katkısı</div><div id="pmiClass" class="v" style="font-size:1rem">—</div><div class="u">yorum</div></div>
+        </div>
+        <div id="pmiResult" class="status neutral">Pplat ve oklüzyon öncesi Ppeak girildiğinde PMI sonucu görünecek.</div>
+        <p class="small">PMI &lt;0 cmH₂O çok düşük efor/over-assistance ile uyumlu olabilir. Pozitif PMI hasta katkısını gösterir; yüksek efor için evrensel bir eşik yoktur. Bazı çalışmalarda &gt;6 cmH₂O artmış efor sinyali olarak kullanılmıştır.</p>
+      </article>
+
+      <article class="card">
+        <h2>4 · Oto-PEEP / ölçüm kalitesi</h2>
+        <p class="sub">Özellikle ΔPocc ve PMI yorumunu değiştirebilecek koşulları işaretleyin.</p>
+        <div class="fields">
+          <label class="unit">PEEPtot, ekspiratuvar hold<span>Yalnızca uygun hold ve stabil koşulda</span><input id="peeptot" type="number" inputmode="decimal" step="0.1" placeholder="örn. 11"><em>cmH₂O</em></label>
+          <label>Occlusion bağlamı<span>Spontan efor varsa güvenilirlik azalabilir</span><select id="holdContext"><option value="controlled">Kontrollü / pasif hold</option><option value="assisted">Yardımlı ventilasyon</option></select></label>
+        </div>
+        <div class="result-grid">
+          <div class="metric"><div class="k">Tahmini PEEPi</div><div id="peepi" class="v">—</div><div class="u">PEEPtot − PEEP</div></div>
+          <div class="metric"><div class="k">Yorum</div><div id="peepiClass" class="v" style="font-size:1rem">—</div><div class="u">cmH₂O</div></div>
+        </div>
+        <div class="checklist">
+          <label class="check"><input id="trueOcc" type="checkbox"> Gerçek end-ekspiratuvar oklüzyon uygulandı; ventilatörün ölçüm yöntemi biliniyor.</label>
+          <label class="check"><input id="stableTrace" type="checkbox"> Dalga formu stabil; artefakt, kaçak ve çift tetikleme yok.</label>
+          <label class="check"><input id="activeExp" type="checkbox"> Aktif ekspiratuvar kas aktivitesi düşünülmüyor.</label>
+          <label class="check"><input id="autoPeepSuspect" type="checkbox"> Oto-PEEP / dinamik hiperinflasyon şüphesi var.</label>
+        </div>
+        <div id="qualityResult" class="quality">Ölçüm kalite uyarıları burada görünecek.</div>
+      </article>
+
+      <article class="card full">
+        <h2>Birlikte klinik okuma</h2>
+        <p class="sub">Aşağıdaki özet yalnızca hesaplanan indekslerin fizyolojik karşılığını gösterir; doğrudan tedavi emri değildir.</p>
+        <div id="summary" class="interpretation">Önce P0.1 ve/veya oklüzyon değerlerini girin.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parametre</th><th>Düşük</th><th>Ara / belirsiz</th><th>Yüksek / artmış</th></tr></thead>
+            <tbody>
+              <tr><td><strong>P0.1</strong></td><td>&lt;1.0 cmH₂O</td><td>1.0–3.5 cmH₂O</td><td>&gt;3.5 cmH₂O</td></tr>
+              <tr><td><strong>ΔPocc</strong></td><td>&gt;−7 cmH₂O: zayıf aktivite olasılığı</td><td>−15 ile −7 cmH₂O arası</td><td>&lt;−15 cmH₂O: artmış efor olasılığı</td></tr>
+              <tr><td><strong>Pmus</strong></td><td>—</td><td>5–10 cmH₂O: izlem/bağlam</td><td>&gt;10 cmH₂O: muhtemelen aşırı</td></tr>
+              <tr><td><strong>ΔPLdyn</strong></td><td>—</td><td>—</td><td>&gt;15 cmH₂O: artmış dinamik akciğer distansiyonu</td></tr>
+              <tr><td><strong>PMI</strong></td><td>&lt;0: düşük hasta katkısı olasılığı</td><td>0–6 cmH₂O: bağlamla yorumla</td><td>&gt;6: artmış katkı sinyali; evrensel eşik değil</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card full refs">
+        <h2>Kaynaklar ve kapsam notu</h2>
+        <p class="small">Bu prototip, görselde belirtilen kaynakların formül ve eşiklerini temel alır. Tonelli 2025 bir derleme/uygulama çerçevesi; Bertoni 2019 ΔPocc’den Pmus ve ΔPLdyn tahmininin temel çalışması; Telias 2020 P0.1’in drive ve yüksek eforu ayırt etme performansını; Chiumello 2025 ise mekanik ölçümlerin ARDS bağlamındaki kullanımını özetler.</p>
+        <ol class="small">
+          <li>Tonelli R et al. <em>Critical Care</em>. 2025;29:339. <a href="https://doi.org/10.1186/s13054-025-05526-0" target="_blank" rel="noopener">doi:10.1186/s13054-025-05526-0</a></li>
+          <li>Telias I et al. <em>Am J Respir Crit Care Med</em>. 2020;201:1086–1098. <a href="https://doi.org/10.1164/rccm.201907-1425OC" target="_blank" rel="noopener">doi:10.1164/rccm.201907-1425OC</a></li>
+          <li>Bertoni M et al. <em>Critical Care</em>. 2019;23:346. <a href="https://doi.org/10.1186/s13054-019-2617-0" target="_blank" rel="noopener">doi:10.1186/s13054-019-2617-0</a></li>
+          <li>Chiumello D et al. <em>Annals of Intensive Care</em>. 2025;15:189. <a href="https://doi.org/10.1186/s13613-025-01606-0" target="_blank" rel="noopener">doi:10.1186/s13613-025-01606-0</a></li>
+        </ol>
+      </article>
+    </section>
+    <footer>Yerel, çevrimdışı çalışan prototip · Birim: cmH₂O · Ondalık ayırıcı olarak nokta kullanılabilir.</footer>
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => {
+      const raw = String($(id).value ?? '').trim().replace(/[−–—]/g, '-').replace(',', '.');
+      const value = parseFloat(raw);
+      return Number.isFinite(value) ? value : null;
+    };
+    const fmt = (value) => {
+      if (value === null || !Number.isFinite(value)) return '—';
+      const digits = parseInt($('digits').value || '1', 10);
+      return value.toFixed(digits);
+    };
+    const setStatus = (el, text, level) => {
+      el.textContent = text;
+      el.className = 'status ' + (level || 'neutral');
+    };
+
+    document.querySelectorAll('.sign-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = $(button.dataset.target);
+        const raw = String(input.value ?? '').trim().replace(/[−–—]/g, '-').replace(',', '.');
+        if (!raw) input.value = '-';
+        else if (raw === '-') input.value = '';
+        else input.value = raw.startsWith('-') ? raw.slice(1) : '-' + raw;
+        input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+
+    function classifyP01(value) {
+      if (value === null) return ['P0.1 girildiğinde sınıflandırma burada görünecek.', 'neutral'];
+      if (value < 1) return ['Düşük drive olasılığı (<1.0 cmH₂O). Sedasyon, aşırı destek veya kas zayıflığı ile birlikte değerlendirin.', 'low'];
+      if (value <= 3.5) return ['Ara düzey drive (1.0–3.5 cmH₂O). Klinik bağlam ve diğer efor göstergeleriyle birlikte yorumlayın.', 'mid'];
+      return ['Yüksek drive olasılığı (>3.5 cmH₂O). Artmış inspiratuvar efor açısından diğer göstergeleri kontrol edin.', 'high'];
+    }
+
+    function calcP01() {
+      const result = classifyP01(num('p01'));
+      setStatus($('p01Result'), result[0], result[1]);
+      updateSummary();
+    }
+    $('p01').addEventListener('input', calcP01);
+    $('p01Type').addEventListener('change', () => {
+      const type = $('p01Type').value;
+      const text = type === 'trigger'
+        ? 'Tetik fazından tahmin edilen P0.1 dikkatle yorumlanmalıdır; gerçek 100 ms oklüzyon tercih edilir.'
+        : type === 'display'
+          ? 'Ventilatör ekranındaki P0.1, gerçek oklüzyon yapılmıyorsa bazı cihazlarda düşük tahmin edebilir.'
+          : 'Gerçek 100 ms end-ekspiratuvar oklüzyon seçildi.';
+      $('p01Result').dataset.measurementNote = text;
+      calcP01();
+    });
+
+    function calcOcc() {
+      const peep = num('peep');
+      const nadir = num('nadir');
+      const ppeak = num('ppeak');
+      if (peep === null || nadir === null || ppeak === null) {
+        ['dpocc','dpoccMag','pmus','pldyn'].forEach(id => $(id).textContent = '—');
+        setStatus($('occResult'), 'PEEP, nadir Paw ve Ppeak girildiğinde sonuçlar görünecek.', 'neutral');
+        updateSummary();
+        return;
+      }
+      const dpocc = nadir - peep;
+      const magnitude = Math.max(0, peep - nadir);
+      const pmus = -0.75 * dpocc;
+      const pldyn = (ppeak - peep) - (0.66 * dpocc);
+      $('dpocc').textContent = fmt(dpocc);
+      $('dpoccMag').textContent = fmt(magnitude);
+      $('pmus').textContent = fmt(pmus);
+      $('pldyn').textContent = fmt(pldyn);
+      let text = '';
+      let level = 'mid';
+      if (dpocc > -7) { text = 'ΔPocc zayıf/azalmış aktivite aralığında (>−7 cmH₂O). Aşırı destek, sedasyon, zayıflık veya teknik sorunları dışlamadan yorumlayın.'; level = 'low'; }
+      else if (dpocc < -15) { text = 'ΔPocc belirgin negatif (<−15 cmH₂O): artmış inspiratuvar efor olasılığı.'; level = 'high'; }
+      else { text = 'ΔPocc ara aralıkta (−15 ile −7 cmH₂O). Pmus ve ΔPLdyn ile birlikte değerlendirin.'; }
+      if (pmus > 10 || pldyn > 15) {
+        text += ` Tahmini Pmus ${fmt(pmus)} ve/veya ΔPLdyn ${fmt(pldyn)} eşik üstünde; aşırı efor/akciğer distansiyonu olasılığı var.`;
+        level = 'high';
+      }
+      setStatus($('occResult'), text, level);
+      updateSummary();
+    }
+    $('calcOcc').addEventListener('click', calcOcc);
+    ['peep','nadir','ppeak','digits'].forEach(id => $(id).addEventListener('input', calcOcc));
+    $('clearOcc').addEventListener('click', () => {
+      ['peep','nadir','ppeak'].forEach(id => $(id).value = '');
+      calcOcc();
+    });
+
+    function calcPmi() {
+      const pplat = num('pplat');
+      const ppeak = num('ppeakInsp');
+      const peep = num('peepInsp');
+      const vt = num('vt');
+      if (pplat === null || ppeak === null) {
+        ['pmi','dpstat','crs'].forEach(id => $(id).textContent = '—');
+        $('pmiClass').textContent = '—';
+        setStatus($('pmiResult'), 'Pplat ve oklüzyon öncesi Ppeak girildiğinde PMI sonucu görünecek.', 'neutral');
+        updateSummary();
+        return;
+      }
+      const pmi = pplat - ppeak;
+      $('pmi').textContent = fmt(pmi);
+      $('dpstat').textContent = peep === null ? '—' : fmt(pplat - peep);
+      $('crs').textContent = (peep !== null && vt !== null && pplat - peep > 0) ? fmt(vt / (pplat - peep)) : '—';
+      let cls, level, text;
+      if (pmi < 0) { cls = 'Düşük'; level = 'low'; text = 'PMI <0: çok düşük hasta katkısı / over-assistance olasılığı.'; }
+      else if (pmi <= 6) { cls = 'Ara'; level = 'mid'; text = 'PMI pozitif, ancak 0–6 cmH₂O aralığında; hasta katkısı var, şiddeti bağlama bağlı.'; }
+      else { cls = 'Artmış'; level = 'high'; text = 'PMI >6: artmış hasta katkısı sinyali; yüksek efor için tek başına kesin eşik değildir.'; }
+      $('pmiClass').textContent = cls;
+      setStatus($('pmiResult'), text, level);
+      updateSummary();
+    }
+    $('calcPmi').addEventListener('click', calcPmi);
+    ['pplat','ppeakInsp','peepInsp','vt','digits'].forEach(id => $(id).addEventListener('input', calcPmi));
+
+    function calcPeepi() {
+      const total = num('peeptot');
+      const peep = num('peep');
+      if (total === null || peep === null) {
+        $('peepi').textContent = '—'; $('peepiClass').textContent = '—';
+      } else {
+        const value = total - peep;
+        $('peepi').textContent = fmt(value);
+        $('peepiClass').textContent = value > 0.5 ? 'Var olabilir' : 'Belirgin değil';
+      }
+      updateQuality();
+    }
+    $('peeptot').addEventListener('input', calcPeepi);
+    $('holdContext').addEventListener('change', updateQuality);
+    ['trueOcc','stableTrace','activeExp','autoPeepSuspect'].forEach(id => $(id).addEventListener('change', updateQuality));
+    $('peep').addEventListener('input', calcPeepi);
+
+    function updateQuality() {
+      calcPeepiNoLoop();
+      const warnings = [];
+      if (!$('trueOcc').checked) warnings.push('Gerçek oklüzyon doğrulanmadı.');
+      if (!$('stableTrace').checked) warnings.push('Dalga formu/artefakt kontrolü tamamlanmadı.');
+      if (!$('activeExp').checked) warnings.push('Aktif ekspiratuvar efor ölçümü bozabilir.');
+      if ($('autoPeepSuspect').checked) warnings.push('Oto-PEEP şüphesinde ΔPocc toplam eforu eksik yansıtabilir.');
+      if ($('holdContext').value === 'assisted') warnings.push('Yardımlı ventilasyonda PEEPi ölçümü ve oklüzyon yorumunun güvenilirliği azalabilir.');
+      $('qualityResult').textContent = warnings.length ? 'Kontrol: ' + warnings.join(' ') : 'Ölçüm kalite kontrolü uygun görünüyor; yine de dalga formunu ham olarak saklayın.';
+      $('qualityResult').className = 'quality' + (warnings.length ? ' warn' : '');
+    }
+    function calcPeepiNoLoop() {
+      const total = num('peeptot'); const peep = num('peep');
+      if (total === null || peep === null) { $('peepi').textContent = '—'; $('peepiClass').textContent = '—'; return; }
+      const value = total - peep; $('peepi').textContent = fmt(value); $('peepiClass').textContent = value > 0.5 ? 'Var olabilir' : 'Belirgin değil';
+    }
+
+    function updateSummary() {
+      const p01 = num('p01');
+      const peep = num('peep'); const nadir = num('nadir'); const ppeak = num('ppeak');
+      const pmi = (num('pplat') !== null && num('ppeakInsp') !== null) ? num('pplat') - num('ppeakInsp') : null;
+      const bullets = [];
+      if (p01 !== null) bullets.push(p01 > 3.5 ? '<strong>P0.1 yüksek:</strong> drive artışı olasılığı.' : p01 < 1 ? '<strong>P0.1 düşük:</strong> düşük drive/aşırı destek/sedasyon/zayıflık olasılığı.' : '<strong>P0.1 ara:</strong> tek başına belirleyici değil.');
+      if (peep !== null && nadir !== null && ppeak !== null) {
+        const d = nadir - peep, pm = -0.75 * d, pl = (ppeak - peep) - 0.66 * d;
+        bullets.push(`<strong>Oklüzyon:</strong> ΔPocc ${fmt(d)}, Pmus ${fmt(pm)}, ΔPLdyn ${fmt(pl)} cmH₂O.`);
+        if (pm > 10 || pl > 15) bullets.push('<strong>Uyarı:</strong> tahmini Pmus/ΔPLdyn eşik üstünde; ölçüm kalitesi ve klinik bağlam yeniden kontrol edilmeli.');
+      }
+      if (pmi !== null) bullets.push(pmi < 0 ? '<strong>PMI negatif:</strong> hasta katkısı düşük olabilir.' : `<strong>PMI ${fmt(pmi)}:</strong> inspiratuvar hasta katkısı mevcut olabilir.`);
+      if (!bullets.length) $('summary').innerHTML = 'Önce P0.1 ve/veya oklüzyon değerlerini girin.';
+      else $('summary').innerHTML = '<ul><li>' + bullets.join('</li><li>') + '</li></ul><p class="small">Bu özet, ölçüm hatası ve oto-PEEP dışlanmadan tedavi önerisi olarak kullanılmamalıdır.</p>';
+    }
+
+    ['p01','p01Type','peep','nadir','ppeak','pplat','ppeakInsp','peepInsp','vt','peeptot','holdContext','trueOcc','stableTrace','activeExp','autoPeepSuspect'].forEach(id => {
+      const el = $(id); if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT')) el.addEventListener('change', updateSummary);
+    });
+    updateQuality();
+  </script>
+</body>
+</html>
